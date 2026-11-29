@@ -5,7 +5,7 @@ import {Unit} from     "@/Components/MyApp/types/Unit";
 import {Exercise} from "@/Components/MyApp/types/Exercise.js";
 
 
-const props = defineProps<{groupsExercises:Record<number, Exercise[]>, units: Unit[], practiced: number[]}>()
+const props = defineProps<{groupsExercises:Record<number, Exercise[]>, units: Unit[], practiced: number[], activeUnitIds: number[], selectedExerciseId?: number | null}>()
 
 
 console.log("UntisList");
@@ -59,8 +59,10 @@ y poderla abrir
 
 -->
         <UnitItem :practiced="practiced"
+                  :active-unit-ids="activeUnitIds"
                   :unit="unit"
-                  :exercises="groupsExercises[unit.id] ?? []"
+                  :exercises="unit.exercises ?? []"
+                  :selected-exercise-id="selectedExerciseId"
                   @statement="onStatement"
                   :id =  "(index===0)? 'unit-1' : null"
                   :ref = "el => setFirstUnitRef(el, index)"

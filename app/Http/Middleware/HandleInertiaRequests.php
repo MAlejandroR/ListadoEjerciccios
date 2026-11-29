@@ -31,13 +31,22 @@ class HandleInertiaRequests extends Middleware
     {
         info("Valor de user");
         info(auth()->user());
+        $role = $request->user()?->getRoleNames()->first();
+
         return [
             ...parent::share($request),
             'auth' => [
                 'user' => $request->user(),
-                'role' => $request->user()?->getRoleNames()->first(),
+                'role' => $role,
             ],
-
+            'statementBaseUrl' => config('exercises.public_url'),
+            'executionBaseUrl' => config('exercises.execution_url'),
+            'configCourseId' => $role === 'admin'
+                ? $request->session()->get('config_course_id')
+                : null,
+            'enrolledCourseName' => $role === 'student'
+                ? $request->user()?->course()->value('name')
+                : null,
         ];
     }
 }

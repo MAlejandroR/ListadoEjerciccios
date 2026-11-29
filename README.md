@@ -54,6 +54,15 @@ cp .env.example .env
 php artisan key:generate
 ```
 
+4.- Crear el enlace
+
+__TODO__
+
+Hay que establecer en la carpeta public, el enlace a la ubicación del proyecto donde están el listado de ejercicios
+EN el .env establecemos dónde están los ejercicios
+
+
+
 4.- Configurar base de datos
 
 *La base de datos está dockerizada, se aporta el fichero **![docker-compose.yaml](./docker-compose.yaml)**, cuyas credenciales se leerán del fichero **.env** que se establezca

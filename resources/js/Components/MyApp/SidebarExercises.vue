@@ -6,7 +6,7 @@ import { Exercise } from "@/Components/MyApp/types/Exercise";
 import { Menu, ChevronsLeft } from "lucide-vue-next";
 import {sidebarExercisesRef} from "@/Composable/UseModal.js";
 
-const props = defineProps<{ units: Unit[]; exercises: Exercise[]; practiced: number[] }>();
+const props = defineProps<{ units: Unit[]; exercises: Exercise[]; practiced: number[]; activeUnitIds: number[]; selectedExerciseId?: number | null }>();
 
 const emit = defineEmits(["statement"]);
 
@@ -97,8 +97,10 @@ watch(isOpen, (open) => {
         <div id="units-list" v-if="showContent" class="overflow-auto p-1 bg-gray-50">
             <UnitsList
                 :practiced="practiced"
+                :active-unit-ids="activeUnitIds"
                 :groupsExercises="groupedExercises"
                 :units="units"
+                :selected-exercise-id="selectedExerciseId"
                 @statement="onStatement"
                 ref="listRef"
             />

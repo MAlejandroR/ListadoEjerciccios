@@ -14,14 +14,22 @@ const admin_exercise=(id)=>{
     router.visit(`/admin/exercises/${id}/edit`);
 }
 
+const toggleSource = () => {
+    router.put(route("exercises.source", props.exercise.id), {}, {
+        preserveScroll: true,
+        preserveState: true,
+    });
+};
 
 
 
-const props = defineProps<{exercise:Exercise,  practiced:number[]}>()
+
+const props = defineProps<{exercise:Exercise,  practiced:number[], selected?: boolean}>()
 
 const isPracticed = computed(() =>
     props.practiced?.includes(props.exercise.id)
 );
+const sourceVisible = computed(() => Boolean(props.exercise.show_source));
 
 const demoPracticed = ref<boolean>(false);
 //Si algún componente externo ha modificado esta variable, tomo su valor (no su copia),
@@ -46,7 +54,7 @@ const togglePracticed = (event: Event) => {
 };
 
 const onChange=(e)=> {
-    if (isTourActive) {
+    if (isTourActive?.value) {
         demoPracticed.value = e.target.checked
         return;
     }
@@ -72,9 +80,11 @@ const sendStatement = ()=>{
 <template>
     <div
         class="flex items-center gap-2 text-sm text-gray-700
-           px-2 py-1 rounded-md bg-white border border-gray-200
-           hover:bg-gray-50 hover:border-gray-300 hover:shadow-sm
+           px-2 py-1 rounded-md border
            transition-all duration-150 cursor-pointer"
+        :class="selected
+            ? 'bg-blue-50 border-blue-400 shadow-sm'
+            : 'bg-white border-gray-200 hover:bg-gray-50 hover:border-gray-300 hover:shadow-sm'"
         :id="`exercise-box-${exercise.id}`"
         @click="sendStatement"
     >
@@ -83,7 +93,7 @@ const sendStatement = ()=>{
             v-if="role === 'student'"
             type="checkbox"
             :id="`exercise-${exercise.id}`"
-            :checked="isPracticed || demoChecked "
+            :checked="isTourActive ? demoPracticed : isPracticed"
             class="checkbox checkbox-secondary scale-50"
             @click.stop
             @change="onChange"
@@ -94,11 +104,19 @@ const sendStatement = ()=>{
         {{ exercise.exercise_title }}
     </span>
 
+        <i
+            v-if="role==='admin'"
+            class="ml-auto cursor-pointer"
+            :class="sourceVisible ? 'fa-solid fa-eye text-blue-600' : 'fa-solid fa-eye-slash text-red-600'"
+            :title="sourceVisible ? 'El código fuente se puede ver' : 'El código fuente está oculto'"
+            @click.stop="toggleSource"
+        ></i>
+
         <!-- Botón admin -->
         <i
             v-if="role==='admin'"
             @click.stop="admin_exercise(exercise.id)"
-            class="fa-solid fa-user-tie text-blue-600 hover:text-blue-800 cursor-pointer ml-auto"
+            class="fa-solid fa-user-tie text-blue-600 hover:text-blue-800 cursor-pointer"
             title="Editar ejercicio"
         ></i>
     </div>

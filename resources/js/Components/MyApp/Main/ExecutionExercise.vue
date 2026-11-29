@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch, toRefs } from "vue";
+import { computed, ref, watch, toRefs  } from "vue";
+import { usePage } from "@inertiajs/vue3";
 import type { Exercise } from "@/Components/MyApp/types/Exercise";
 
 const props = defineProps<{ exercise?: Exercise | null }>();
@@ -9,29 +10,9 @@ const showSource = ref(false);
 const sourceCode = ref<string | null>(null);
 const loadingSource = ref(false);
 const errorLoading = ref(false);
-// 🧮 URL base (para iframe y para contenido.php)
-const basePath = computed(() => {
-    if (!exercise.value) return null;
-    const folder_name_unit = exercise.value.unit?.folder_name ?? "";
-    const folder_name_exercise = exercise.value.folder_name ?? "";
-    return `/storage/exercises/${folder_name_unit}/${folder_name_exercise}`;
-});
-
-// 📄 Archivo ejecutable (index)
-const iframeSrc = computed(() => {
-    if (!exercise.value || !basePath.value) return null;
-    const index_name = exercise.value.index_name ?? "index.php";
-    return `${basePath.value}/${index_name}`;
-});
-
-// 💻 Archivo de código fuente (contenido.php)
-const sourceUrl = computed(() => {
-    if (!basePath.value) return null;
-    return `${basePath.value}/contenido.php`;
-});
 const loadSource=()=>{
-    if (!sourceUrl.value) return
-        window.open(sourceUrl.value, "_blank");
+    if (!exercise.value?.id) return;
+    window.open(route("exercises.code", exercise.value.id), "_blank");
 }
 
 // 🔘 Cargar el código fuente del servidor
@@ -55,6 +36,19 @@ const loadSource=()=>{
 //         }
 //     }
 // }
+const page = usePage();
+// 📄 Archivo ejecutable (index)
+
+const iframeSrc = computed(() => {
+    const base = String(page.props.executionBaseUrl ?? "").replace(/\/$/, "");
+    const unit = exercise.value?.unit?.folder_name;
+    const folder = exercise.value?.folder_name;
+    const index = exercise.value?.index_name ?? "index.php";
+    if (!base || !unit || !folder) {
+        return null;
+    }
+    return `${base}/${unit}/${folder}/${index}`;
+});
 </script>
 
 <template>

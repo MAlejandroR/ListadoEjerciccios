@@ -4,6 +4,7 @@ import InputError from '@/Components/Utilities/InputError.vue';
 import InputLabel from '@/Components/Utilities/InputLabel.vue';
 import PrimaryButton from '@/Components/Utilities/PrimaryButton.vue';
 import TextInput from '@/Components/Utilities/TextInput.vue';
+import {computed} from 'vue';
 import {Head, Link, useForm, usePage} from '@inertiajs/vue3';
 
 defineProps({
@@ -13,13 +14,14 @@ defineProps({
     },
 });
 
-const email=usePage().props.auth?.user?.email ?? "";
+const page = usePage();
+const userEmail = computed(() => page.props.auth?.user?.email ?? "");
 const emit = defineEmits(['sent']);
 
 
 
 const form = useForm({
-    from: email,
+    from: userEmail.value,
     to: '',
     subject: '',
     message: '',
@@ -43,7 +45,7 @@ const submit = () => {
         {{ status }}
     </div>
 
-    <form @submit.prevent="submit" class="space-y-6">
+    <form id="tour-email-form" @submit.prevent="submit" class="space-y-6">
         <!-- TWO COLUMN GRID -->
 
             <!-- LEFT COLUMN -->
@@ -58,8 +60,8 @@ const submit = () => {
                         v-model="form.from"
                         required
                         autocomplete="email"
-                        :disabled="email!==null"
-                        :class="email!==null? 'text-gray-500':'text-black'"
+                        :disabled="userEmail !== ''"
+                        :class="userEmail !== '' ? 'text-gray-500' : 'text-black'"
 
                     />
 

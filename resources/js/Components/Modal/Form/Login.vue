@@ -6,9 +6,26 @@ import PrimaryButton from '@/Components/Utilities/PrimaryButton.vue';
 import TextInput from '@/Components/Utilities/TextInput.vue';
 import {Head, Link, useForm} from '@inertiajs/vue3';
 import {onMounted, ref, defineExpose} from "vue";
+import {loginButtonRef, loginEmailRef, loginPasswordRef} from "@/Composable/UseModal.js";
 
 
 
+
+const emailInput = ref(null);
+const passwordInput = ref(null);
+const loginButton = ref(null);
+
+onMounted(() => {
+    if (emailInput.value?.$el) {
+        loginEmailRef.value = emailInput.value.$el;
+    }
+    if (passwordInput.value?.$el) {
+        loginPasswordRef.value = passwordInput.value.$el;
+    }
+    if (loginButton.value?.$el) {
+        loginButtonRef.value = loginButton.value.$el;
+    }
+});
 
 const clearForm = ()=>{
     form.email="";
@@ -44,8 +61,9 @@ const submit = () => {
         onSuccess: () => {
             emit('login-success')
             form.reset('password')
-            // Forzamos recarga completa para sincronizar sesión/CSRF
-            // window.location.reload();
+        },
+        onError: () => {
+            sessionStorage.removeItem("pendingStudentTour");
         }
 
     });
@@ -61,10 +79,11 @@ const submit = () => {
 
     <form @submit.prevent="submit">
         <div>
-            <InputLabel for="email" value="Email"/>
+            <InputLabel for="login-email" value="Email"/>
 
             <TextInput
-                id="email"
+                id="login-email"
+                ref="emailInput"
                 type="email"
                 class="mt-1 block w-full"
                 v-model="form.email"
@@ -77,10 +96,11 @@ const submit = () => {
         </div>
 
         <div class="mt-4">
-            <InputLabel for="password" value="Password"/>
+            <InputLabel for="login-password" value="Password"/>
 
             <TextInput
-                id="password"
+                id="login-password"
+                ref="passwordInput"
                 type="password"
                 class="mt-1 block w-full"
                 v-model="form.password"
@@ -110,6 +130,7 @@ const submit = () => {
             </Link>
 
             <PrimaryButton
+                ref="loginButton"
                 class="ms-4"
                 :class="{ 'opacity-25': form.processing }"
                 :disabled="form.processing"

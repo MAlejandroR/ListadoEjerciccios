@@ -13,9 +13,9 @@ export function PressSubmitRegisterOption(tour: any) {
         })
         .next("Siguiente", () => {
             const btn = registerButtonRef.value as HTMLButtonElement | null
-            if (!btn) return
-            btn.closest("form")?.requestSubmit();
-            tour.complete();
+            sessionStorage.setItem("pendingStudentTour", "step-units");
+            btn?.closest("form")?.requestSubmit();
+            return false;
         })
         .beforeShow(async () => {
             await nextTick();

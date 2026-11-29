@@ -1,28 +1,24 @@
-import {offset} from "@floating-ui/dom";
+import {nextTick} from "vue";
+import {tourStep} from "@/Composable/TourDSL";
+import {showEmail, showLogin} from "@/Composable/UseModal";
 
-export function FormEmail (tour: any){
-
-    tour.addStep({
-        id: 'step-email',
-        text: `
-                <h2 class="text-xl font-semibold mb-2 text-gray-900">
-                    Contactar
-                </h2>
-                <p class="text-gray-600 leading-relaxed">
-                    Puedes enviar un correo al profesor en cualquier momento, incluso sin iniciar sesión.
-                </p>
-            `,
-        attachTo: {
-            element: '#email',
-            on: 'bottom'
-        },
-        floatingUIOptions: {
-            middleware: [offset(20)] // 20px separation
-        },
-        buttons: [
-            {text: 'Atrás', action: tour.back, classes: 'fancy-btn-secondary'},
-            {text: 'Siguiente', action: tour.next, classes: 'fancy-btn-primary'}
-        ]
-    });
-
+export function FormEmail(tour: any) {
+    tourStep(tour, "step-email-form")
+        .title("Contactar")
+        .text("Desde aquí escribes el mensaje para el profesor.")
+        .beforeShow(async () => {
+            showLogin.value = false;
+            showEmail.value = true;
+            await nextTick();
+            await new Promise((resolve) => setTimeout(resolve, 200));
+        })
+        .attachLater("#tour-email-form", "left")
+        .offset(16)
+        .back("Atrás", () => {
+            showEmail.value = false;
+        })
+        .next("Siguiente", () => {
+            showEmail.value = false;
+        })
+        .end();
 }

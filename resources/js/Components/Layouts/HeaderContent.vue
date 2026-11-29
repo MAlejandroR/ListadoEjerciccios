@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import {Menu, X} from "lucide-vue-next"; // icons mobile menu
-import {computed, onMounted, ref} from "vue";
+import {computed, inject, onMounted, ref} from "vue";
 import {usePage, router} from "@inertiajs/vue3";
 import {logoutButton, registerButtonRef} from "@/Composable/UseModal";
-import CreateTour from "@/Composable/CreateTour";
 import {useAuth} from "@/Composable/useAuth";
+import type {Course} from "@/Components/MyApp/types/Course";
 
 
 const props = defineProps<{ title: string }>();
@@ -12,10 +12,24 @@ const emit = defineEmits(["open-login", "open-register", "open-email"]);
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
+const role = computed(() => page.props.auth?.role);
+const courses = computed(() => (page.props.courses ?? []) as Course[]);
+const configCourseId = computed(() => String(page.props.configCourseId ?? ""));
+const enrolledCourseName = computed(() => page.props.enrolledCourseName as string | null);
+
+const selectCourse = (event: Event) => {
+    const courseId = Number((event.target as HTMLSelectElement).value);
+    if (!courseId) {
+        return;
+    }
+    router.post(route("admin.config-course"), { course_id: courseId }, {
+        preserveScroll: true,
+        preserveState: true,
+    });
+};
 
 const logout_button = ref(null);
-const isTourActive = ref(false)
-const {startTour} = CreateTour(isTourActive);
+const startTour = inject<() => void>("startTour", () => {});
 
 onMounted(() => {
     console.log(`En HeaderContent valor de logout_button ${logout_button.value}`);
@@ -50,8 +64,26 @@ const mobileOpen = ref(false);
             <!-- RIGHT DESKTOP -->
             <div class="hidden md:flex items-center gap-2">
 
+                <span v-if="role === 'student' && enrolledCourseName" class="text-sm text-slate-600">
+                    {{ enrolledCourseName }}
+                </span>
+
+                <label v-if="role === 'admin'" class="flex items-center gap-2 text-sm text-slate-600">
+                    Configurar
+                    <select
+                        :value="configCourseId"
+                        class="max-w-xs rounded border border-slate-300 bg-white px-2 py-1 text-sm text-slate-800"
+                        @change="selectCourse"
+                    >
+                        <option value="" disabled>Elige un curso</option>
+                        <option v-for="course in courses" :key="course.id" :value="String(course.id)">
+                            {{ course.name }}
+                        </option>
+                    </select>
+                </label>
+
                 <template v-if="user">
-                    <span id="labelUserRegistred" class="text-slate-600">{{ user.name }}</span>
+                    <span id="labelUserRegistred" data-user-label class="text-slate-600">{{ user.name }}</span>
                     <button
                         id="logout"
                         ref="logout_button"
@@ -112,8 +144,26 @@ const mobileOpen = ref(false);
             v-if="mobileOpen"
             class="md:hidden border-t bg-white px-4 py-3"
         >
+            <p v-if="role === 'student' && enrolledCourseName" class="mb-3 text-sm text-slate-600">
+                {{ enrolledCourseName }}
+            </p>
+
+            <label v-if="role === 'admin'" class="mb-3 flex flex-col gap-1 text-sm text-slate-600">
+                Configurar
+                <select
+                    :value="configCourseId"
+                    class="w-full rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-800"
+                    @change="selectCourse"
+                >
+                    <option value="" disabled>Elige un curso</option>
+                    <option v-for="course in courses" :key="course.id" :value="String(course.id)">
+                        {{ course.name }}
+                    </option>
+                </select>
+            </label>
+
             <template v-if="user">
-                <div class="mb-3 text-slate-600">{{ user.name }}</div>
+                <div data-user-label class="mb-3 text-slate-600">{{ user.name }}</div>
 
                 <button
                     @click="logout"

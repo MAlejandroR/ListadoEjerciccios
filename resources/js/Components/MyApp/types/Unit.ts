@@ -8,4 +8,6 @@ export interface Unit {
     show_in_list: boolean;
     number?: number;
     exercises?: Exercise[];
+    children?:Unit[]; //Son los subtemas
+    icon?:string
 }

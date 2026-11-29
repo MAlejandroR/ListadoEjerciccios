@@ -58,6 +58,9 @@ const emit = defineEmits(['success','close']);
 
 const submit = () => {
     form.post(route('register'), {
+        onError: () => {
+            sessionStorage.removeItem("pendingStudentTour");
+        },
         onSuccess: () => {
             form.reset('password', 'password_confirmation');
             emit("success");

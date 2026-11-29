@@ -129,12 +129,14 @@ export function tourStep(tour: any, id: string) {
             return builder;
         },
 
-        next(label = 'Siguiente', action?: () => void) {
+        next(label = 'Siguiente', action?: () => void | boolean) {
             buttons.push({
                 text: label,
                 action: () => {
-                    action?.();
-                    tour.next();
+                    const stay = action?.() === false;
+                    if (!stay) {
+                        tour.next();
+                    }
                 },
                 classes: 'fancy-btn-primary',
             });

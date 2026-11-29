@@ -37,6 +37,11 @@ return [
             'throw' => false,
             'report' => false,
         ],
+        "exercises"=>[
+            "driver"=>"local",
+            "root"=>base_path(env('EXERCISES_PATH','/public/exercises')),
+            'throw' => true,
+        ],
 
         'public' => [
             'driver' => 'local',
@@ -59,6 +64,7 @@ return [
             'throw' => false,
             'report' => false,
         ],
+
 
     ],
 

@@ -15,6 +15,11 @@ const emit = defineEmits(['success','close']);
 const login_success = ()=>{
     emit ("close")
     emit ("success")
+    // El tour reanuda el paso «ya estás dentro» con la respuesta del login.
+    // Una segunda recarga cerraría ese paso antes de que se vea.
+    if (sessionStorage.getItem("pendingStudentTour") === "step-logged-in") {
+        return;
+    }
     router.reload({
         only:["auth","units"]
     });

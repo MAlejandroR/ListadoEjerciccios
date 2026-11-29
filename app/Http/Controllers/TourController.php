@@ -20,26 +20,27 @@ class TourController extends Controller
 
 
    public function del_user_tour(Request $request){
-       //        //Borramos el usuario de tour si existe
-        $user = User::where("name","Usuario Ejemplo")->get()->first()??null;
-        $deleted = false;
-        if ($user) {
-            $user->delete();
-            $deleted = true;
+        $demo = User::query()
+            ->where('email', 'usuario_prueba@gmail.com')
+            ->orWhere('name', 'Usuario Ejemplo')
+            ->first();
+
+        $loggedOut = false;
+        if ($demo && $request->user()?->is($demo)) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            $loggedOut = true;
         }
-//Invalidamos la session
-       $request->session()->invalidate();
 
-       //Volvemos a crear la session
-       $request->session()->regenerate();
+        if ($demo) {
+            $demo->roles()->detach();
+            $demo->delete();
+        }
 
-
-       //Regeneramos el token en sesion
-       $request->session()->regenerateToken();
-       // Devolvemos también el token CSRF nuevo para que el cliente lo actualice
        return response()->json([
-           'deleted' => $deleted,
-           'message' => $deleted ? 'Tour user deleted successfully' : 'No tour user found (nothing to delete)',
+           'deleted' => (bool) $demo,
+           'logged_out' => $loggedOut,
            'csrf' => csrf_token(),
        ], 200);
 

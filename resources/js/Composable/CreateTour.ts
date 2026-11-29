@@ -6,99 +6,130 @@ import {Logout} from "@/Composable/StepsTour/5_Logout_step";
 import {Login} from "@/Composable/StepsTour/6_Login_step";
 import {Email} from "@/Composable/StepsTour/7_Email_step";
 import axios from "axios";
-import {inject, nextTick, Ref} from "vue";
-import {modalRegisterRef, showRegister} from "@/Composable/UseModal";
-import {router} from "@inertiajs/vue3";
+import {Ref} from "vue";
+import {showEmail, showLogin, showRegister} from "@/Composable/UseModal";
+import {router, usePage} from "@inertiajs/vue3";
 
-async function resetTourSession() {
-    // ensure axios sends cookies
-    axios.defaults.withCredentials = true;
-    try {
-        const response = await axios.post('tour/reset');
-        console.log("Tour user reset response:", response.data);
-        if (response.data?.csrf) {
-            const meta = document.querySelector('meta[name="csrf-token"]');
-            // Actualizamos axios default header
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = response.data.csrf;
-            // Actualizamos la meta tag si existe para que otras librerías también la lean
-            meta?.setAttribute('content', response.data.csrf);
-        }
-    } catch (error) {
-        console.error("Error resetting tour user:", error);
-        return;
-    }
-}
+const PENDING_TOUR = "pendingStudentTour";
 
-async function deleteTourUser() {
-    axios.defaults.withCredentials = true;
-
-    try {
-        const response = await axios.delete('deleteUserTour');
-
-        console.log('Delete tour user response:', response.data);
-
-        if (response.data?.csrf) {
-            axios.defaults.headers.common['X-CSRF-TOKEN'] = response.data.csrf;
-
-            const meta = document.querySelector('meta[name="csrf-token"]');
-            meta?.setAttribute('content', response.data.csrf);
-        }
-    } catch (error) {
-        console.error('Error deleting tour user:', error);
-    }
-}
-async function cleanupTour (isTourActive?:Ref<boolean>){
-    try{
-        await resetTourSession();
-        await deleteTourUser();
-        if (isTourActive)
-            isTourActive.value=false
-        await router.reload();
-    }catch(e) {
-        console.log("Error en cleanupTour ", e);
-    }
-}
 function CreateTour(isTourActive?: Ref<boolean>) {
-    //Lo primero borrar si existe el usuario de ejemplo del tour
-if (isTourActive)
-    isTourActive.value = true;
+    let running = false;
+    let skippingFinish = false;
+    let currentTour: Shepherd.Tour | null = null;
 
-
-
-    async function startTour() {
-
-        await cleanupTour();
-
-
+    function buildTour() {
         const tour = new Shepherd.Tour({
             useModalOverlay: true,
             defaultStepOptions: {
-                classes: "shepherd-fancy tour-border bg-white " +
-                    "p-6 rounded-2xl shadow-xl max-w-md text-4xl font-semi",
-                // scrollTo: false,
+                classes: "shepherd-fancy tour-border bg-white p-6 rounded-2xl shadow-xl max-w-md text-base",
                 scrollTo: {behavior: 'smooth', block: 'center'},
                 cancelIcon: {enabled: true}
             }
         });
 
-        // 🔴 CRITICAL: handle ANY close
-        tour.on('cancel', async()=>{
-            await cleanupTour(isTourActive);
+        tour.on('cancel', () => {
+            void finishTour();
+        });
+        tour.on('complete', () => {
+            void finishTour();
         });
 
-
-        // Welcome(tour);
-        // Register(tour);
-        // Units(tour);
-        // Logout(tour);
+        Welcome(tour);
+        Register(tour);
+        Units(tour);
+        Logout(tour);
         Login(tour);
         Email(tour);
 
-
-        tour.start();
+        return tour;
     }
 
-    return {startTour};
+    function dismissWithoutCleanup() {
+        skippingFinish = true;
+        running = false;
+        currentTour?.cancel();
+        currentTour = null;
+    }
+
+    async function finishTour() {
+        if (skippingFinish) {
+            skippingFinish = false;
+            return;
+        }
+        if (!running) {
+            return;
+        }
+        running = false;
+        currentTour = null;
+        if (isTourActive) {
+            isTourActive.value = false;
+        }
+        showRegister.value = false;
+        showLogin.value = false;
+        showEmail.value = false;
+
+        try {
+            const response = await axios.delete(route("tour.deleteUser"));
+            if (response.data?.logged_out) {
+                window.location.reload();
+            }
+        } catch (error) {
+            console.error("Error al cerrar el tour", error);
+        }
+    }
+
+    async function begin(stepId?: string) {
+        if (running) {
+            return;
+        }
+        running = true;
+        if (!stepId) {
+            try {
+                await axios.delete(route("tour.deleteUser"));
+            } catch (error) {
+                console.error("Error al limpiar el usuario de ejemplo", error);
+            }
+        }
+        if (isTourActive) {
+            isTourActive.value = true;
+        }
+        currentTour = buildTour();
+        if (stepId) {
+            currentTour.show(stepId);
+        } else {
+            currentTour.start();
+        }
+    }
+
+    async function startTour() {
+        const user = usePage().props.auth?.user;
+        if (user) {
+            sessionStorage.setItem(PENDING_TOUR, "welcome");
+            router.post(route("logout"), {}, {
+                onFinish: () => window.location.reload(),
+            });
+            return;
+        }
+        await begin();
+    }
+
+    function resumeTour(source: "mount" | "finish" = "mount") {
+        const step = sessionStorage.getItem(PENDING_TOUR);
+        if (!step) {
+            return;
+        }
+        const waitsForReload = step === "welcome" || step === "step-login";
+        if (waitsForReload !== (source === "mount")) {
+            return;
+        }
+        sessionStorage.removeItem(PENDING_TOUR);
+        if (running) {
+            dismissWithoutCleanup();
+        }
+        void begin(step === "welcome" ? undefined : step);
+    }
+
+    return {startTour, resumeTour};
 }
 
 export default CreateTour
