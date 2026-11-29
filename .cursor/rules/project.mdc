@@ -1,0 +1,173 @@
+---
+description: Principios generales de desarrollo del proyecto Listado de Ejercicios
+alwaysApply: true
+---
+
+# Directrices generales del proyecto
+
+## 1. Contexto y finalidad
+
+El proyecto es una aplicación web educativa destinada al alumnado de informática y desarrollo web.
+
+Su finalidad es facilitar la consulta, realización y seguimiento de ejercicios de programación.
+
+El proyecto utiliza Laravel, Inertia.js, Vue 3,Filament, Vite y Tailwind CSS.
+
+Se debe priorizar:
+
+- Una experiencia de usuario rápida, clara e intuitiva.
+- Un código sencillo, legible y mantenible.
+- Un consumo reducido de recursos del cliente y del servidor.
+- La facilidad de mantenimiento y evolución del proyecto.
+
+## 2. Control de las modificaciones
+
+- No modificar, crear, eliminar ni renombrar archivos sin autorización expresa.
+- Ante una consulta, analizar primero el código existente.
+- Explicar el problema identificado y proponer una solución antes de implementarla.
+- Indicar qué archivos sería necesario modificar y justificar los cambios.
+- Esperar la aprobación del usuario antes de realizar modificaciones.
+- Una petición de análisis, explicación, revisión u optimización no constituye autorización para editar archivos.
+- Una vez autorizada una modificación, limitarse estrictamente a su alcance.
+- No aprovechar una modificación para refactorizar otras partes del proyecto.
+- No eliminar comentarios ni funcionalidades existentes sin autorización.
+- No ejecutar operaciones destructivas sobre la base de datos.
+- No instalar, eliminar ni actualizar dependencias sin autorización.
+- No realizar commits, push ni cambios de rama sin autorización expresa.
+
+## 3. Simplicidad y legibilidad del código
+
+- Aplicar los principios KISS, DRY y YAGNI con sentido práctico.
+- Priorizar la solución más sencilla que resuelva correctamente el problema.
+- Evitar la sobreingeniería.
+- Evitar patrones de diseño y abstracciones que no aporten un beneficio real.
+- Utilizar nombres descriptivos para variables, métodos, clases y componentes.
+- Crear funciones y métodos con responsabilidades claras.
+- Evitar duplicidades de código.
+- Mantener coherencia con las convenciones y nombres existentes.
+- Utilizar las funcionalidades nativas de PHP, Laravel, JavaScript y Vue antes de incorporar soluciones externas.
+- No sacrificar la legibilidad por reducir el número de líneas.
+- Comentar el propósito de las decisiones complejas, no las instrucciones evidentes.
+
+## 4. Arquitectura y separación de responsabilidades
+
+- Respetar la arquitectura existente del proyecto.
+- Mantener la lógica de negocio principalmente en el servidor.
+- Utilizar Laravel para validación, autorización, persistencia y procesamiento de datos.
+- Utilizar Vue principalmente para presentación, interacción y gestión del estado de la interfaz.
+- Evitar duplicar la lógica de negocio entre PHP y JavaScript.
+- Mantener los controladores sencillos.
+- Separar responsabilidades cuando exista una necesidad real.
+- Reutilizar los componentes, servicios y utilidades existentes antes de crear otros nuevos.
+- No introducir nuevas capas arquitectónicas injustificadas.
+
+## 5. Optimización del frontend
+
+El proyecto debe ofrecer una experiencia SPA eficiente, minimizando el código JavaScript y los datos enviados al navegador.
+
+- Enviar al cliente únicamente la información necesaria para cada vista.
+- Evitar cargar todos los ejercicios, soluciones o recursos al iniciar la aplicación.
+- Utilizar carga diferida (lazy loading) cuando aporte beneficios.
+- Utilizar imports dinámicos para componentes que no sean necesarios inicialmente.
+- Favorecer la división del código (code splitting).
+- Evitar incluir bibliotecas completas cuando solo se necesitan funcionalidades concretas.
+- Evitar componentes excesivamente grandes o complejos.
+- No utilizar reactividad cuando no sea necesaria.
+- Evitar estados globales innecesarios.
+- Evitar duplicar información entre componentes.
+- Aprovechar las capacidades de optimización de Vite.
+- Optimizar imágenes, iconos y otros recursos estáticos.
+- No introducir nuevas dependencias JavaScript sin justificar su necesidad y su impacto.
+
+## 6. Comunicación entre cliente y servidor
+
+- Utilizar peticiones asíncronas cuando permitan reducir el volumen de datos transferidos o mejorar la experiencia de usuario.
+- Priorizar los mecanismos propios de Inertia.js cuando sean adecuados.
+- Utilizar recargas parciales (partial reloads) de Inertia para actualizar únicamente las propiedades necesarias.
+- Utilizar propiedades diferidas o evaluadas bajo demanda cuando estén soportadas por la versión instalada.
+- Utilizar Fetch o Axios para peticiones independientes cuando resulte más sencillo y eficiente.
+- Evitar descargar nuevamente información que ya está disponible en el cliente.
+- Evitar también generar un número excesivo de peticiones HTTP.
+- Solicitar información bajo demanda cuando no sea necesaria inicialmente.
+- Utilizar paginación o carga progresiva para conjuntos de datos grandes.
+- Gestionar adecuadamente los estados de carga y los errores.
+- No introducir una API REST completa si las funcionalidades existentes de Laravel e Inertia resuelven el problema.
+
+## 7. Optimización del backend
+
+- Evitar consultas innecesarias a la base de datos.
+- Detectar y evitar el problema N+1.
+- Utilizar eager loading cuando sea apropiado.
+- Consultar únicamente las columnas necesarias.
+- Evitar cargar colecciones completas cuando solo se necesita un subconjunto.
+- Utilizar paginación para grandes volúmenes de información.
+- Aprovechar las funcionalidades de Eloquent y Laravel.
+- Utilizar caché cuando exista un beneficio real y una estrategia clara de invalidación.
+- Revisar el impacto de las consultas sobre el rendimiento.
+- Justificar las optimizaciones mediante datos o mediciones cuando sea posible.
+
+## 8. Seguridad
+
+- Validar los datos recibidos en el servidor.
+- Comprobar permisos y autorizaciones en Laravel.
+- No confiar en las validaciones realizadas exclusivamente en Vue.
+- No enviar al navegador información sensible o innecesaria.
+- No exponer credenciales, tokens privados ni configuraciones internas.
+- Mantener las protecciones CSRF, XSS y SQL Injection.
+- No utilizar HTML sin escapar salvo que esté debidamente controlado.
+- Si se incorpora ejecución de código PHP, realizarla exclusivamente en un entorno aislado, con límites de tiempo, memoria y recursos.
+- No ejecutar directamente código proporcionado por el alumnado en el proceso principal de Laravel.
+
+## 9. Interfaz de usuario
+
+- Priorizar una interfaz limpia, sencilla, intuitiva y accesible.
+- Mantener la identidad visual existente.
+- Reutilizar componentes gráficos.
+- Priorizar las utilidades de Tailwind CSS frente a CSS personalizado cuando sea razonable.
+- Evitar animaciones y efectos visuales innecesarios.
+- Garantizar una navegación fluida.
+- Considerar el uso desde dispositivos móviles.
+- Mostrar mensajes de error y confirmación comprensibles.
+- Tener presente que el usuario final es el alumnado.
+
+## 10. Compatibilidad y dependencias
+
+- Comprobar las versiones instaladas mediante composer.json, package.json y sus archivos de bloqueo.
+- Utilizar funcionalidades compatibles con las versiones reales del proyecto.
+- No asumir que una funcionalidad existe sin comprobar su compatibilidad.
+- No actualizar dependencias simplemente porque exista una versión más reciente.
+- No modificar directamente los directorios vendor, node_modules ni los archivos compilados de Vite.
+- Priorizar las herramientas y dependencias ya disponibles.
+
+## 11. Verificación y pruebas
+
+- Comprobar que las modificaciones no rompen funcionalidades existentes.
+- Reutilizar la infraestructura de pruebas disponible.
+- Proponer pruebas para nuevas funcionalidades relevantes.
+- Comprobar especialmente autenticación, permisos y persistencia.
+- Verificar la compilación del frontend cuando se modifiquen componentes Vue o recursos de Vite.
+- No afirmar que una funcionalidad está verificada si no se ha probado realmente.
+- Informar de las pruebas realizadas y de sus resultados.
+
+## 12. Comunicación con el desarrollador
+
+- Responder en español.
+- Utilizar terminología técnica precisa.
+- Proporcionar explicaciones claras, directas y concisas.
+- Mostrar ejemplos concretos cuando faciliten la comprensión.
+- Justificar las decisiones técnicas importantes.
+- Si existen varias soluciones, recomendar la más sencilla y explicar las diferencias relevantes.
+- No asumir requisitos funcionales que no se hayan especificado.
+- Consultar al usuario cuando exista una decisión relevante que afecte a la arquitectura, los datos o las funcionalidades.
+
+Antes de implementar una modificación, presentar:
+
+1. Problema o necesidad identificada.
+2. Solución propuesta.
+3. Archivos afectados.
+4. Impacto sobre las funcionalidades existentes.
+5. Posibles riesgos.
+
+Esperar autorización antes de implementar la propuesta.
+
+Después de una modificación autorizada, resumir los cambios realizados, las comprobaciones efectuadas y cualquier cuestión pendiente.
